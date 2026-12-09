@@ -4,6 +4,7 @@ import com.adeahejshshsh.boilingcauldron.BoilingCauldron;
 import com.adeahejshshsh.boilingcauldron.item.ModItems;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.PlaceOnWaterBlockItem;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
@@ -13,6 +14,7 @@ import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.registries.DeferredBlock;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
+import java.util.function.BiFunction;
 import java.util.function.Supplier;
 
 /**
@@ -32,6 +34,14 @@ public class ModBlocks {
     private static DeferredBlock<Block> register(String id, Supplier<Block> supplier) {
         DeferredBlock<Block> block = BLOCKS.register(id, supplier);
         BLOCK_ITEMS.register(id, () -> new BlockItem(block.get(), new Item.Properties()));
+        return block;
+    }
+
+    /** 自定义 BlockItem 工厂（如盛花荷叶需要「对准水面放置」的逻辑） */
+    private static DeferredBlock<Block> register(String id, Supplier<Block> supplier,
+                                                 BiFunction<Block, Item.Properties, Item> itemFactory) {
+        DeferredBlock<Block> block = BLOCKS.register(id, supplier);
+        BLOCK_ITEMS.register(id, () -> itemFactory.apply(block.get(), new Item.Properties()));
         return block;
     }
 
@@ -100,7 +110,8 @@ public class ModBlocks {
             .mapColor(MapColor.PLANT)
             .strength(0.0F)
             .sound(SoundType.LILY_PAD)
-            .noOcclusion()));
+            .noOcclusion()),
+            PlaceOnWaterBlockItem::new);
 
     public static final DeferredBlock<Block> BOBO_CHICKEN_POT =
         register("bobo_chicken_pot", () -> new BoboChickenPotBlock(BlockBehaviour.Properties.of()

@@ -4,6 +4,28 @@ All notable changes to this project are documented here.
 
 [中文备份](CHANGELOG.zh_cn.md)
 
+## 1.0.5-neoforge (2026-12-09)
+
+### Fixed
+
+- **Blooming Lotus Leaf can be placed on water again.** It was registered with a
+  plain `BlockItem`, which targets the water block itself; `WaterlilyBlock` requires
+  water below *and* an empty block at the placement position, so placement always
+  failed. It now uses `PlaceOnWaterBlockItem`, the same item vanilla uses for lily
+  pads (matches upstream).
+- **Kaleidoscope Cookery stoves now heat the Malatang Pot.** Heat detection was
+  hardcoded to vanilla campfires and `AbstractFurnaceBlock`, so the Kaleidoscope
+  stove (`kaleidoscope_cookery:stove`) — which only carries a `LIT` block state —
+  was never recognised and the pot always showed "Unheated". The check now follows
+  Kaleidoscope's own rule: **any block with a `LIT` property that is lit counts as
+  a heat source**, which also covers smokers, blast furnaces and other mods' stoves.
+  Blocks without a `LIT` property are still read from the `malatang_heat_sources`
+  tag, which now also nests `#kaleidoscope_cookery:heat_source_blocks_without_lit`
+  and lists lava.
+- **Phantom Five-Spice Powder texture no longer missing.** The item model
+  (`models/item/phantom_five_spice_powder.json`) was never copied out of upstream's
+  `src/main/generated`, so the game fell back to the purple/black missing texture.
+
 ## 1.0.4-neoforge (2026-11-28)
 
 Ported upstream **1.0.1** (the Malatang update).
