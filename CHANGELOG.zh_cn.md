@@ -2,6 +2,20 @@
 
 > 本文为中文备份，英文版见 [English](CHANGELOG.md)
 
+## 1.0.5-forge（2026-12-09）
+
+### 修复
+
+- **森罗物语的炉灶现在能给麻辣烫锅加热。** 之前热源判定写死为原版营火与
+  `AbstractFurnaceBlock`，而森罗炉灶只带一个 `LIT` 方块状态，永远识别不到，
+  锅一直显示「未加热」。现在改为跟随森罗物语自己的规则：
+  **任何带 `LIT` 属性且已点燃的方块都算热源**，顺带覆盖烟熏炉、高炉以及其它模组的炉子。
+  没有 `LIT` 属性的热源仍从 `malatang_heat_sources` 标签读取，
+  该标签现已并入 `#kaleidoscope_cookery:heat_source_blocks_without_lit` 并加入岩浆。
+- **幻色五香粉贴图不再丢失。** 物品模型
+  （`models/item/phantom_five_spice_powder.json`）当时没从上游 `src/main/generated`
+  复制过来，游戏只能回退到紫黑格子的缺失贴图。
+
 ## 1.0.4-forge（2026-11-28）
 
 移植上游 **1.0.1**（麻辣烫更新）。

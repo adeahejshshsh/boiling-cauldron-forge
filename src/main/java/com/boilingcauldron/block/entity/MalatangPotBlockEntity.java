@@ -12,9 +12,8 @@ import com.boilingcauldron.tag.ModTags;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.block.AbstractFurnaceBlock;
-import net.minecraft.world.level.block.CampfireBlock;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 
 public class MalatangPotBlockEntity extends AbstractSeasoningPotBlockEntity {
 
@@ -118,14 +117,16 @@ public class MalatangPotBlockEntity extends AbstractSeasoningPotBlockEntity {
     @Override
     protected boolean hasHeatSource(Level level, BlockPos pos, BlockState state) {
         BlockState below = level.getBlockState(pos.below());
-        if (below.is(ModTags.MALATANG_HEAT_SOURCES)) {
-            // 营火需要是点燃状态；火/岩浆块等没有 LIT 属性，直接算热源
-            return !below.hasProperty(CampfireBlock.LIT) || below.getValue(CampfireBlock.LIT);
+
+        // 与森罗物语一致：任何「带 LIT 属性且已点燃」的方块都算热源。
+        // 覆盖原版熔炉 / 烟熏炉 / 高炉 / 营火 / 灵魂营火、
+        // 森罗物语的炉灶，以及其它模组的炉子（不需要逐个硬编码方块 ID）。
+        if (below.hasProperty(BlockStateProperties.LIT) && below.getValue(BlockStateProperties.LIT)) {
+            return true;
         }
-        if (below.getBlock() instanceof AbstractFurnaceBlock) {
-            return below.hasProperty(AbstractFurnaceBlock.LIT) && below.getValue(AbstractFurnaceBlock.LIT);
-        }
-        return false;
+
+        // 没有 LIT 属性的热源：火、灵魂火、岩浆块、岩浆
+        return below.is(ModTags.MALATANG_HEAT_SOURCES);
     }
 
     public boolean isHeated() {
